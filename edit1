@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>نبض اقتصاد | ساخت پست</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Lalezar&family=Markazi+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  :root{
+    --bg:#0a1220;
+    --panel:#0f1b2d;
+    --panel2:#132338;
+    --line:#1e3350;
+    --accent:#1fd1a8;
+    --accent2:#2fb6ff;
+    --text:#e7f1fb;
+    --muted:#8fa6bf;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Vazirmatn',sans-serif;
+    background:linear-gradient(180deg,#060c16,#0a1526 40%,#060c16);
+    color:var(--text);
+    min-height:100vh;
+    padding:18px;
+  }
+  h1{
+    font-size:20px;
+    margin:0 0 4px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-weight:800;
+  }
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px;}
+  .wrap{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:16px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  @media(min-width:920px){
+    .wrap{grid-template-columns: 380px 1fr;}
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+  }
+  .panel + .panel{margin-top:14px;}
+  .field{margin-bottom:14px;}
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .row{display:flex;gap:10px;}
+  .row > *{flex:1;}
+  textarea, select, input[type=text]{
+    width:100%;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:10px 12px;
+    font-family:inherit;
+    font-size:14px;
+    resize:vertical;
+  }
+  textarea{min-height:90px;line-height:1.7;}
+  input[type=range]{width:100%;accent-color:var(--accent);}
+  input[type=color]{
+    width:100%;height:40px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel2);padding:3px;cursor:pointer;
+  }
+  .val{font-size:12px;color:var(--accent);float:left;}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;}
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:11px 16px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:13.5px;
+  }
+  .btn-primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#04140f;
+    flex:1;
+  }
+  .btn-secondary{
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--line);
+  }
+  .btn-outline{
+    background:transparent;
+    color:var(--accent);
+    border:1px solid var(--accent);
+  }
+  .toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .toggle-row input{accent-color:var(--accent);width:16px;height:16px;}
+  .toggle-row span{font-size:13px;color:var(--text);}
+  .canvas-area{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:repeating-conic-gradient(#0c1729 0% 25%, #0a1220 0% 50%) 50% / 24px 24px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    padding:12px;
+    min-height:320px;
+  }
+  #previewCanvas{
+    max-width:100%;
+    height:auto;
+    border-radius:8px;
+    box-shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  .upload-box{
+    border:2px dashed var(--line);
+    border-radius:12px;
+    padding:22px 14px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .upload-box:hover{border-color:var(--accent);color:var(--accent);}
+  .upload-box.has-img{border-style:solid;border-color:var(--accent);color:var(--accent);}
+  #fileInput{display:none;}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.8;}
+  .note{
+    background:#0f2a24;
+    border:1px solid #1e5a4b;
+    color:#8ff0d6;
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:12px;
+    line-height:2;
+    margin-top:14px;
+  }
+  .grip{
+    font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;
+  }
+  .page-tab{
+    padding:8px 12px;
+    border-radius:8px;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .page-tab.active{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:#04140f;
+    border-color:transparent;
+  }
+  .page-tab .mv{
+    opacity:.6;font-size:11px;padding:0 2px;
+  }
+  .page-tab .mv:hover{opacity:1;}
+</style>
+</head>
+<body>
+
+<h1>نبض اقتصاد — ساخت پست تصویری</h1>
+<div class="sub">تصویر قالب را بارگذاری کنید، متن فارسی را روی محل خالی تنظیم کنید و به‌صورت عکس یا PDF ذخیره نمایید.</div>
+
+<div class="wrap">
+
+  <!-- Left control panel -->
+  <div>
+    <div class="panel">
+      <label>صفحات (برای خروجی PDF چند‌صفحه‌ای)</label>
+      <div id="pageTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;"></div>
+      <div class="btnrow">
+        <button class="btn-outline" id="addPageCopy">+ صفحه جدید (کپی از این صفحه)</button>
+      </div>
+      <div class="btnrow" style="margin-top:8px;">
+        <button class="btn-secondary" id="addPageBlank">+ صفحه خالی</button>
+        <button class="btn-secondary" id="deletePageBtn">🗑 حذف این صفحه</button>
+      </div>
+      <div class="hint">هر صفحه، تصویر و متن و تنظیمات جدای خودش را دارد (مثلاً برای ساخت یک PDF ۵ صفحه‌ای). ترتیب صفحات همان ترتیب تب‌هاست.</div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>۱ — تصویر قالب (JPG یا PNG) — مخصوص همین صفحه</label>
+        <div class="upload-box" id="uploadBox">
+          📁 برای انتخاب تصویر کلیک کنید
+          <div class="hint">تصویر مربعی توصیه می‌شود (مثل قاب «نبض اقتصاد»)</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+
+      <div class="field">
+        <label>۲ — متن فارسی</label>
+        <textarea id="textInput" placeholder="متن خود را اینجا بنویسید...">رشد نقدینگی در ماه جاری
+به بالاترین سطح خود رسید</textarea>
+      </div>
+
+      <div class="field row">
+        <div>
+          <label>فونت</label>
+          <select id="fontSelect">
+            <option value="Vazirmatn" selected>وزیرمتن (مدرن)</option>
+            <option value="Noto Naskh Arabic">نوتو نسخ (سنتی)</option>
+            <option value="Noto Kufi Arabic">نوتو کوفی (درشت)</option>
+            <option value="Amiri">امیری (کتابی)</option>
+            <option value="Lalezar">لاله‌زار (تیتر ضخیم)</option>
+            <option value="Markazi Text">مرکزی (ظریف)</option>
+          </select>
+        </div>
+        <div>
+          <label>وزن فونت</label>
+          <select id="weightSelect">
+            <option value="400">نرمال</option>
+            <option value="600">میانه</option>
+            <option value="700" selected>ضخیم</option>
+            <option value="800">خیلی ضخیم</option>
+            <option value="900">سیاه</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>اندازه فونت <span class="val" id="sizeVal">54</span></label>
+        <input type="range" id="sizeRange" min="16" max="140" value="54">
+      </div>
+
+      <div class="field">
+        <label>فاصله خطوط <span class="val" id="lhVal">1.4</span></label>
+        <input type="range" id="lhRange" min="1" max="2.4" step="0.05" value="1.4">
+      </div>
+
+      <div class="field row">
+        <div>
+          <label>رنگ متن</label>
+          <input type="color" id="colorInput" value="#ffffff">
+        </div>
+        <div>
+          <label>چینش متن</label>
+          <select id="alignSelect">
+            <option value="center" selected>وسط</option>
+            <option value="right">راست</option>
+            <option value="left">چپ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="glowToggle" checked>
+        <span>درخشش/سایه دور متن (خوانایی روی زمینه)</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label style="margin-bottom:10px;">۳ — محل و اندازه‌ی کادر متن روی تصویر</label>
+      <div class="grip"><span>راهنمای کادر</span><span id="guideState">نمایش داده می‌شود</span></div>
+      <div class="field" style="margin-top:8px;">
+        <label>فاصله از بالا (٪) <span class="val" id="topVal">24</span></label>
+        <input type="range" id="topRange" min="0" max="90" value="24">
+      </div>
+      <div class="field">
+        <label>فاصله از راست (٪) <span class="val" id="rightVal">6</span></label>
+        <input type="range" id="rightRange" min="0" max="60" value="6">
+      </div>
+      <div class="field">
+        <label>عرض کادر (٪) <span class="val" id="widthVal">88</span></label>
+        <input type="range" id="widthRange" min="10" max="100" value="88">
+      </div>
+      <div class="field">
+        <label>ارتفاع کادر (٪) <span class="val" id="heightVal">55</span></label>
+        <input type="range" id="heightRange" min="5" max="95" value="55">
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="showGuide" checked>
+        <span>نمایش کادر راهنما (فقط پیش‌نمایش، در فایل نهایی نیست)</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label style="margin-bottom:10px;">۴ — خروجی</label>
+      <div class="btnrow">
+        <button class="btn-primary" id="savePng">📷 ذخیره همین صفحه (PNG)</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px;">
+        <button class="btn-secondary" id="savePngAll">📷 ذخیره همه صفحات (PNG جدا جدا)</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px;">
+        <button class="btn-secondary" id="savePdf">📄 ذخیره همه صفحات یکجا (یک PDF چندصفحه‌ای)</button>
+      </div>
+      <div class="note">
+        نکته: این ابزار یک اپلیکیشن وب است. برای نصب روی گوشی به‌عنوان اپ (آیکون روی صفحه اصلی)، فایل را در مرورگر کروم گوشی باز کنید → منو → «افزودن به صفحه اصلی». برای ساخت فایل APK واقعی، راهنمای زیر همین صفحه در پاسخ متنی را ببینید.
+      </div>
+    </div>
+  </div>
+
+  <!-- Right canvas preview -->
+  <div>
+    <div class="panel" style="padding:10px 16px;margin-bottom:14px;text-align:center;">
+      <span id="pageLabel" style="font-weight:800;color:var(--accent);font-size:13px;">پیش‌نمایش صفحه ۱</span>
+    </div>
+    <div class="panel canvas-area">
+      <canvas id="previewCanvas" width="1200" height="1200"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+
+const fileInput = document.getElementById('fileInput');
+const uploadBox = document.getElementById('uploadBox');
+const imgCache = {}; // src -> Image object
+
+function defaultPageState(){
+  return {
+    imgSrc: null,
+    text: 'متن خود را اینجا بنویسید',
+    fontFamily: 'Vazirmatn',
+    weight: '700',
+    size: 54,
+    lineHeight: 1.4,
+    color: '#ffffff',
+    align: 'center',
+    glow: true,
+    top: 24, right: 6, width: 88, height: 55
+  };
+}
+
+let pages = [ defaultPageState() ];
+let currentPage = 0;
+
+function loadImage(src){
+  return new Promise((resolve) => {
+    if(imgCache[src]){ resolve(imgCache[src]); return; }
+    const im = new Image();
+    im.onload = () => { imgCache[src] = im; resolve(im); };
+    im.src = src;
+  });
+}
+
+// ---- Save current DOM control values into pages[currentPage] ----
+function saveControlsToState(){
+  const p = pages[currentPage];
+  p.text = document.getElementById('textInput').value;
+  p.fontFamily = document.getElementById('fontSelect').value;
+  p.weight = document.getElementById('weightSelect').value;
+  p.size = parseInt(document.getElementById('sizeRange').value);
+  p.lineHeight = parseFloat(document.getElementById('lhRange').value);
+  p.color = document.getElementById('colorInput').value;
+  p.align = document.getElementById('alignSelect').value;
+  p.glow = document.getElementById('glowToggle').checked;
+  p.top = parseFloat(document.getElementById('topRange').value);
+  p.right = parseFloat(document.getElementById('rightRange').value);
+  p.width = parseFloat(document.getElementById('widthRange').value);
+  p.height = parseFloat(document.getElementById('heightRange').value);
+}
+
+// ---- Load pages[currentPage] values into DOM controls ----
+function loadStateToControls(){
+  const p = pages[currentPage];
+  document.getElementById('textInput').value = p.text;
+  document.getElementById('fontSelect').value = p.fontFamily;
+  document.getElementById('weightSelect').value = p.weight;
+  document.getElementById('sizeRange').value = p.size;
+  document.getElementById('lhRange').value = p.lineHeight;
+  document.getElementById('colorInput').value = p.color;
+  document.getElementById('alignSelect').value = p.align;
+  document.getElementById('glowToggle').checked = p.glow;
+  document.getElementById('topRange').value = p.top;
+  document.getElementById('rightRange').value = p.right;
+  document.getElementById('widthRange').value = p.width;
+  document.getElementById('heightRange').value = p.height;
+
+  if(p.imgSrc){
+    uploadBox.classList.add('has-img');
+    uploadBox.innerHTML = '✅ تصویر بارگذاری شد — برای تغییر کلیک کنید';
+  } else {
+    uploadBox.classList.remove('has-img');
+    uploadBox.innerHTML = '📁 برای انتخاب تصویر کلیک کنید<div class="hint">تصویر مربعی توصیه می‌شود (مثل قاب «نبض اقتصاد»)</div>';
+  }
+  updateLabels();
+}
+
+function renderPageTabs(){
+  document.getElementById('pageLabel').textContent = `پیش‌نمایش صفحه ${currentPage+1} از ${pages.length}`;
+  const wrap = document.getElementById('pageTabs');
+  wrap.innerHTML = '';
+  pages.forEach((p,i) => {
+    const tab = document.createElement('div');
+    tab.className = 'page-tab' + (i===currentPage ? ' active' : '');
+    tab.innerHTML = `<span class="mv" data-act="left" data-i="${i}">◀</span>
+      <span data-act="select" data-i="${i}">صفحه ${i+1}</span>
+      <span class="mv" data-act="right" data-i="${i}">▶</span>`;
+    wrap.appendChild(tab);
+  });
+  wrap.querySelectorAll('[data-act]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const i = parseInt(el.dataset.i);
+      const act = el.dataset.act;
+      if(act === 'select'){ switchToPage(i); }
+      else if(act === 'left' && i>0){ [pages[i-1],pages[i]] = [pages[i],pages[i-1]]; if(currentPage===i) currentPage=i-1; else if(currentPage===i-1) currentPage=i; renderPageTabs(); }
+      else if(act === 'right' && i<pages.length-1){ [pages[i+1],pages[i]] = [pages[i],pages[i+1]]; if(currentPage===i) currentPage=i+1; else if(currentPage===i+1) currentPage=i; renderPageTabs(); }
+    });
+  });
+}
+
+async function switchToPage(i){
+  if(i === currentPage) return;
+  saveControlsToState();
+  currentPage = i;
+  loadStateToControls();
+  renderPageTabs();
+  await drawCurrentPage();
+}
+
+document.getElementById('addPageCopy').addEventListener('click', async () => {
+  saveControlsToState();
+  const clone = JSON.parse(JSON.stringify(pages[currentPage]));
+  pages.splice(currentPage+1, 0, clone);
+  currentPage = currentPage+1;
+  loadStateToControls();
+  renderPageTabs();
+  await drawCurrentPage();
+});
+
+document.getElementById('addPageBlank').addEventListener('click', async () => {
+  saveControlsToState();
+  pages.splice(currentPage+1, 0, defaultPageState());
+  currentPage = currentPage+1;
+  loadStateToControls();
+  renderPageTabs();
+  await drawCurrentPage();
+});
+
+document.getElementById('deletePageBtn').addEventListener('click', async () => {
+  if(pages.length === 1){ alert('حداقل باید یک صفحه وجود داشته باشد.'); return; }
+  pages.splice(currentPage,1);
+  if(currentPage >= pages.length) currentPage = pages.length-1;
+  loadStateToControls();
+  renderPageTabs();
+  await drawCurrentPage();
+});
+
+uploadBox.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    pages[currentPage].imgSrc = ev.target.result;
+    uploadBox.classList.add('has-img');
+    uploadBox.innerHTML = '✅ تصویر بارگذاری شد — برای تغییر کلیک کنید';
+    await drawCurrentPage();
+  };
+  reader.readAsDataURL(file);
+});
+
+const controls = ['textInput','fontSelect','weightSelect','sizeRange','lhRange',
+  'colorInput','alignSelect','glowToggle','topRange','rightRange','widthRange',
+  'heightRange','showGuide'];
+
+controls.forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    updateLabels();
+    if(id !== 'showGuide') saveControlsToState();
+    drawCurrentPage();
+  });
+});
+
+function updateLabels(){
+  document.getElementById('sizeVal').textContent = document.getElementById('sizeRange').value;
+  document.getElementById('lhVal').textContent = document.getElementById('lhRange').value;
+  document.getElementById('topVal').textContent = document.getElementById('topRange').value;
+  document.getElementById('rightVal').textContent = document.getElementById('rightRange').value;
+  document.getElementById('widthVal').textContent = document.getElementById('widthRange').value;
+  document.getElementById('heightVal').textContent = document.getElementById('heightRange').value;
+  document.getElementById('guideState').textContent = document.getElementById('showGuide').checked ? 'نمایش داده می‌شود' : 'مخفی است';
+}
+
+function wrapText(text, maxWidth){
+  const paragraphs = text.split('\n');
+  const lines = [];
+  paragraphs.forEach(p => {
+    const words = p.split(' ');
+    let line = '';
+    words.forEach(word => {
+      const test = line ? line + ' ' + word : word;
+      if(ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+
+// Draws a given page-state object onto the shared canvas.
+// showGuide: whether to draw the blue dashed guide box (preview only).
+async function drawPageToCanvas(p, showGuide){
+  let im = null;
+  if(p.imgSrc){ im = await loadImage(p.imgSrc); }
+
+  const w = im ? im.width : 1200;
+  const h = im ? im.height : 1200;
+  canvas.width = w;
+  canvas.height = h;
+  ctx.clearRect(0,0,w,h);
+
+  if(im){
+    ctx.drawImage(im,0,0,w,h);
+  } else {
+    ctx.fillStyle = '#0a1220';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#8fa6bf';
+    ctx.font = '28px Vazirmatn';
+    ctx.textAlign = 'center';
+    ctx.fillText('ابتدا تصویر قالب را بارگذاری کنید', w/2, h/2);
+  }
+
+  const fontSize = p.size * (w/1200);
+  const boxX = w * (p.right/100);
+  const boxY = h * (p.top/100);
+  const boxW = w * (p.width/100);
+  const boxH = h * (p.height/100);
+
+  const fontStr = `${p.weight} ${fontSize}px "${p.fontFamily}"`;
+  try{
+    await document.fonts.load(fontStr);
+    await document.fonts.ready;
+  }catch(e){}
+
+  ctx.font = fontStr;
+  ctx.direction = 'rtl';
+  ctx.textBaseline = 'alphabetic';
+
+  const lines = wrapText(p.text, boxW);
+  const totalTextHeight = lines.length * fontSize * p.lineHeight;
+  let startY = boxY + (boxH - totalTextHeight)/2 + fontSize;
+  if(startY < boxY + fontSize) startY = boxY + fontSize;
+
+  ctx.textAlign = p.align === 'right' ? 'right' : (p.align === 'left' ? 'left' : 'center');
+  let xPos;
+  if(p.align === 'right') xPos = boxX + boxW;
+  else if(p.align === 'left') xPos = boxX;
+  else xPos = boxX + boxW/2;
+
+  ctx.fillStyle = p.color;
+  if(p.glow){
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = fontSize*0.18;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = fontSize*0.03;
+  } else {
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+  }
+
+  lines.forEach((line,i) => {
+    ctx.fillText(line, xPos, startY + i*fontSize*p.lineHeight);
+  });
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+
+  if(showGuide){
+    ctx.save();
+    ctx.strokeStyle = '#2fb6ff';
+    ctx.setLineDash([10,8]);
+    ctx.lineWidth = Math.max(2, w*0.0025);
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.restore();
+  }
+}
+
+async function drawCurrentPage(){
+  saveControlsToState();
+  const showGuide = document.getElementById('showGuide').checked;
+  await drawPageToCanvas(pages[currentPage], showGuide);
+}
+
+function downloadCanvasPNG(filename){
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+document.getElementById('savePng').addEventListener('click', async () => {
+  saveControlsToState();
+  const p = pages[currentPage];
+  if(!p.imgSrc){ alert('ابتدا برای این صفحه یک تصویر قالب بارگذاری کنید'); return; }
+  await drawPageToCanvas(p, false);
+  downloadCanvasPNG(`post-eghtesad-page${currentPage+1}.png`);
+  await drawCurrentPage();
+});
+
+document.getElementById('savePngAll').addEventListener('click', async () => {
+  saveControlsToState();
+  const missing = pages.some(p => !p.imgSrc);
+  if(missing){ alert('برای برخی صفحات هنوز تصویر بارگذاری نشده. لطفاً همه صفحات را تکمیل کنید.'); return; }
+  for(let i=0;i<pages.length;i++){
+    await drawPageToCanvas(pages[i], false);
+    downloadCanvasPNG(`post-eghtesad-page${i+1}.png`);
+    await new Promise(r => setTimeout(r, 350)); // avoid browser blocking multiple downloads
+  }
+  await drawCurrentPage();
+});
+
+document.getElementById('savePdf').addEventListener('click', async () => {
+  saveControlsToState();
+  const missing = pages.some(p => !p.imgSrc);
+  if(missing){ alert('برای برخی صفحات هنوز تصویر بارگذاری نشده. لطفاً همه صفحات را تکمیل کنید.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  let pdf = null;
+
+  for(let i=0;i<pages.length;i++){
+    await drawPageToCanvas(pages[i], false);
+    const w = canvas.width, h = canvas.height;
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    if(i === 0){
+      pdf = new jsPDF({ orientation: w>=h ? 'landscape':'portrait', unit:'px', format:[w,h] });
+    } else {
+      pdf.addPage([w,h], w>=h ? 'landscape':'portrait');
+    }
+    pdf.addImage(imgData, 'JPEG', 0, 0, w, h);
+  }
+  pdf.save(`post-eghtesad-${pages.length}-pages.pdf`);
+  await drawCurrentPage();
+});
+
+loadStateToControls();
+renderPageTabs();
+drawCurrentPage();
+</script>
+</body>
+</html>
